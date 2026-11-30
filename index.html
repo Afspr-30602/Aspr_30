@@ -78,24 +78,30 @@ body{padding:8px}
 
   <div id="formCard" class="card hidden">
     <h2>Thông tin cuộn</h2>
+
     <div class="section-title">Thông tin từ mã QR</div>
+
     <div class="form-grid">
       <div class="field">
         <label for="maSoDo">Mã sơ đồ</label>
         <input id="maSoDo" type="text" readonly>
       </div>
+
       <div class="field">
         <label for="maCuon">Mã cuộn</label>
         <input id="maCuon" type="text" readonly>
       </div>
+
       <div class="field">
         <label for="dinhLuong">Định lượng</label>
         <input id="dinhLuong" type="text" readonly>
       </div>
+
       <div class="field">
         <label for="khoGiay">Khổ giấy</label>
         <input id="khoGiay" type="text" readonly>
       </div>
+
       <div class="field full">
         <label for="kyHieu">Ký hiệu</label>
         <input id="kyHieu" type="text" readonly>
@@ -103,19 +109,23 @@ body{padding:8px}
     </div>
 
     <div class="section-title">Thông tin sau khi chạy</div>
+
     <div class="form-grid">
       <div class="field">
         <label for="viTri">Vị trí cuộn (sau chạy) *</label>
         <input id="viTri" type="text" autocomplete="off" placeholder="Nhập vị trí cuộn">
       </div>
+
       <div class="field">
         <label for="khoiLuong">Khối lượng cuộn (sau chạy) *</label>
         <input id="khoiLuong" type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập khối lượng">
       </div>
+
       <div class="field full">
         <label for="nguoiGap">Người gắp giấy *</label>
         <input id="nguoiGap" type="text" autocomplete="name" placeholder="Nhập người gắp giấy">
       </div>
+
       <div class="field full">
         <label for="ghiChu">Ghi chú</label>
         <textarea id="ghiChu" placeholder="Nhập ghi chú nếu có"></textarea>
@@ -123,6 +133,7 @@ body{padding:8px}
     </div>
 
     <div id="message" class="message hidden"></div>
+
     <div class="actions">
       <button id="submitBtn" class="success" type="button">✓ XÁC NHẬN XUẤT</button>
       <button id="newRollBtn" class="secondary" type="button">📷 QUÉT CUỘN TIẾP THEO</button>
@@ -169,7 +180,11 @@ function makeRequestId() {
 
 function setMessage(text, type) {
   message.textContent = text;
-  message.className = "message " + (type === "success" ? "success-msg" : type === "error" ? "error-msg" : "info-msg");
+  message.className = "message " + (
+    type === "success" ? "success-msg" :
+    type === "error" ? "error-msg" :
+    "info-msg"
+  );
 }
 
 function hideMessage() {
@@ -190,12 +205,12 @@ function resetForm() {
 function parseQr(text) {
   const parts = String(text || "").split("|").map(value => value.trim());
 
-  if (parts.length !== 5) {
-    throw new Error("Mã QR phải có đúng 5 trường: Mã sơ đồ | Mã cuộn | Định lượng | Khổ giấy | Ký hiệu.");
+  while (parts.length && parts[parts.length - 1] === "") {
+    parts.pop();
   }
 
-  if (parts.some(value => !value)) {
-    throw new Error("Mã QR đang thiếu thông tin.");
+  if (parts.length !== 5 || parts.some(value => !value)) {
+    throw new Error("Mã QR phải có đúng 5 trường: Mã sơ đồ | Mã cuộn | Định lượng | Khổ giấy | Ký hiệu.");
   }
 
   return {
@@ -290,7 +305,10 @@ async function startScanner() {
 
     const backCamera = cameras.find(camera => {
       const label = String(camera.label || "").toLowerCase();
-      return label.includes("back") || label.includes("rear") || label.includes("environment") || label.includes("sau");
+      return label.includes("back") ||
+        label.includes("rear") ||
+        label.includes("environment") ||
+        label.includes("sau");
     });
 
     const cameraId = backCamera ? backCamera.id : cameras[cameras.length - 1].id;
@@ -323,6 +341,7 @@ async function startScanner() {
     startBtn.textContent = "📷 ĐANG QUÉT";
     cameraStatus.textContent = "Đưa mã QR vào khung xanh";
     flashBtn.classList.remove("hidden");
+
     await detectTorch();
 
   } catch (error) {
@@ -519,10 +538,14 @@ async function submitData() {
     }
 
     submitted = true;
+
     setMessage(
-      result.duplicate ? "Giao dịch này đã được ghi nhận trước đó." : "Đã xác nhận xuất cuộn thành công.",
+      result.duplicate
+        ? "Giao dịch này đã được ghi nhận trước đó."
+        : "Đã xác nhận xuất cuộn thành công.",
       "success"
     );
+
     submitBtn.disabled = true;
     newRollBtn.disabled = false;
 
