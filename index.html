@@ -1,1654 +1,561 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#eef2f7">
 <title>Xuất Cuộn QR</title>
 <script src="https://unpkg.com/html5-qrcode" defer></script>
-
 <style>
-*{
-box-sizing:border-box;
--webkit-tap-highlight-color:transparent
-}
-
-html,
-body{
-margin:0;
-padding:0;
-width:100%;
-min-height:100%;
-font-family:Arial,sans-serif;
-background:#eef2f7;
-color:#172033;
-overflow-x:hidden
-}
-
-body{
-padding:12px
-}
-
-.app{
-width:100%;
-max-width:620px;
-margin:0 auto
-}
-
-.card{
-width:100%;
-background:#fff;
-border-radius:20px;
-padding:16px;
-box-shadow:0 8px 30px rgba(15,23,42,.10);
-margin-bottom:14px;
-overflow:hidden
-}
-
-h1{
-font-size:24px;
-text-align:center;
-margin:4px 0 18px;
-font-weight:800
-}
-
-h2{
-font-size:19px;
-margin:0 0 16px;
-font-weight:800
-}
-
-.section-title{
-font-weight:800;
-font-size:15px;
-margin:18px 0 10px
-}
-
-.camera-card{
-padding:8px
-}
-
-.camera-box{
-position:relative;
-display:block;
-width:100%;
-height:360px;
-max-width:520px;
-margin:0 auto;
-border-radius:18px;
-overflow:hidden;
-background:#05080f;
-isolation:isolate;
-contain:layout paint size;
-flex:none
-}
-
-#reader{
-position:absolute!important;
-left:0!important;
-top:0!important;
-right:0!important;
-bottom:0!important;
-width:100%!important;
-height:100%!important;
-max-width:100%!important;
-max-height:100%!important;
-margin:0!important;
-padding:0!important;
-overflow:hidden!important;
-display:block!important;
-transform:none!important
-}
-
-#reader>div{
-position:absolute!important;
-left:0!important;
-top:0!important;
-right:0!important;
-bottom:0!important;
-width:100%!important;
-height:100%!important;
-max-width:100%!important;
-max-height:100%!important;
-margin:0!important;
-padding:0!important;
-overflow:hidden!important;
-display:block!important;
-transform:none!important
-}
-
-#reader__scan_region{
-position:absolute!important;
-left:0!important;
-top:0!important;
-right:0!important;
-bottom:0!important;
-width:100%!important;
-height:100%!important;
-min-width:100%!important;
-min-height:100%!important;
-max-width:100%!important;
-max-height:100%!important;
-margin:0!important;
-padding:0!important;
-overflow:hidden!important;
-display:block!important;
-transform:none!important
-}
-
-#reader__scan_region>video{
-position:absolute!important;
-left:0!important;
-top:0!important;
-width:100%!important;
-height:100%!important;
-min-width:100%!important;
-min-height:100%!important;
-max-width:100%!important;
-max-height:100%!important;
-margin:0!important;
-padding:0!important;
-display:block!important;
-object-fit:cover!important;
-object-position:center center!important;
-transform:none!important;
-border:0!important
-}
-
-#reader video{
-position:absolute!important;
-left:0!important;
-top:0!important;
-right:auto!important;
-bottom:auto!important;
-width:100%!important;
-height:100%!important;
-min-width:100%!important;
-min-height:100%!important;
-max-width:100%!important;
-max-height:100%!important;
-margin:0!important;
-padding:0!important;
-display:block!important;
-object-fit:cover!important;
-object-position:center center!important;
-transform:none!important;
-border:0!important
-}
-
-#reader img{
-max-width:100%!important
-}
-
-#reader__dashboard{
-display:none!important;
-position:absolute!important;
-visibility:hidden!important;
-width:0!important;
-height:0!important
-}
-
-#reader__status_span{
-display:none!important
-}
-
-#reader__camera_selection{
-display:none!important
-}
-
-.scan-frame{
-position:absolute;
-z-index:20;
-left:16%;
-top:16%;
-width:68%;
-height:68%;
-border:3px solid #22c55e;
-border-radius:18px;
-pointer-events:none;
-box-shadow:0 0 0 9999px rgba(0,0,0,.18)
-}
-
-.flash-btn{
-display:block;
-position:relative;
-z-index:30;
-width:100%;
-height:64px;
-margin:10px 0 0;
-border:0;
-border-radius:18px;
-padding:0 15px;
-background:#374151;
-color:#fff;
-font-size:18px;
-font-weight:800;
-cursor:pointer
-}
-
-.flash-btn:disabled{
-opacity:.65;
-cursor:not-allowed
-}
-
-.camera-status{
-width:100%;
-text-align:center;
-font-size:15px;
-color:#64748b;
-margin:10px 0;
-min-height:22px;
-line-height:22px
-}
-
-button{
-border:0;
-border-radius:14px;
-padding:14px 15px;
-font-size:15px;
-font-weight:800;
-cursor:pointer;
--webkit-appearance:none;
-appearance:none
-}
-
-.primary{
-background:#2563eb;
-color:#fff;
-width:100%;
-height:60px
-}
-
-.success{
-background:#16a34a;
-color:#fff
-}
-
-.secondary{
-background:#e2e8f0;
-color:#172033
-}
-
-button:disabled{
-opacity:.55;
-cursor:not-allowed
-}
-
-.form-grid{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:12px
-}
-
-.field{
-display:flex;
-flex-direction:column;
-gap:7px
-}
-
-.field.full{
-grid-column:1/-1
-}
-
-label{
-font-size:14px;
-font-weight:800;
-color:#475569
-}
-
-input,
-textarea{
-width:100%;
-border:1px solid #cbd5e1;
-border-radius:12px;
-padding:13px 13px;
-font-size:16px;
-background:#fff;
-color:#172033;
-outline:none;
--webkit-appearance:none;
-appearance:none
-}
-
-input:focus,
-textarea:focus{
-border-color:#2563eb;
-box-shadow:0 0 0 3px rgba(37,99,235,.10)
-}
-
-input[readonly]{
-background:#f1f5f9;
-color:#334155
-}
-
-textarea{
-min-height:90px;
-resize:vertical
-}
-
-.actions{
-display:flex;
-flex-direction:column;
-gap:10px;
-margin-top:20px
-}
-
-.actions button{
-width:100%;
-height:58px
-}
-
-.hidden{
-display:none!important
-}
-
-.message{
-border-radius:12px;
-padding:12px;
-font-size:14px;
-line-height:1.45;
-margin-top:12px
-}
-
-.message.success-msg{
-background:#dcfce7;
-color:#166534
-}
-
-.message.error-msg{
-background:#fee2e2;
-color:#991b1b
-}
-
-.message.info-msg{
-background:#dbeafe;
-color:#1e40af
-}
-
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;min-height:100%;font-family:Arial,sans-serif;background:#eef2f7;color:#172033;overflow-x:hidden}
+body{padding:12px}
+.app{width:100%;max-width:620px;margin:0 auto}
+.card{width:100%;background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 30px rgba(15,23,42,.1);margin-bottom:14px;overflow:hidden}
+h1{font-size:25px;text-align:center;margin:8px 0 20px;font-weight:800}
+h2{font-size:20px;margin:0 0 16px;font-weight:800}
+.section-title{font-weight:800;font-size:15px;margin:18px 0 10px}
+.camera-card{padding:8px}
+.camera-box{position:relative;display:block;width:100%;height:360px;max-width:520px;margin:0 auto;border-radius:18px;overflow:hidden;background:#05080f;isolation:isolate;contain:layout paint size}
+#reader{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;transform:none!important}
+#reader>div{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#reader__scan_region{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#reader video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;object-fit:cover!important;object-position:center!important;transform:none!important}
+#reader__dashboard,#reader__status_span,#reader__camera_selection{display:none!important}
+.scan-frame{position:absolute;z-index:20;left:16%;top:16%;width:68%;height:68%;border:3px solid #22c55e;border-radius:18px;pointer-events:none}
+.flash-btn{display:block;width:100%;height:64px;margin:10px 0 0;border:0;border-radius:18px;padding:0 15px;background:#374151;color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.flash-btn:disabled{opacity:.65;cursor:not-allowed}
+.camera-status{text-align:center;font-size:15px;color:#64748b;margin:12px 0;min-height:22px;line-height:22px}
+button{border:0;border-radius:14px;padding:14px 15px;font-size:15px;font-weight:800;cursor:pointer;-webkit-appearance:none;appearance:none}
+.primary{background:#2563eb;color:#fff;width:100%;height:60px}
+.success{background:#16a34a;color:#fff}
+.secondary{background:#2563eb;color:#fff}
+button:disabled{opacity:.55;cursor:not-allowed}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:14px;font-weight:800;color:#475569}
+input,textarea{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:13px;font-size:16px;background:#fff;color:#172033;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+input[readonly]{background:#f1f5f9;color:#334155}
+textarea{min-height:90px;resize:vertical}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.actions button{width:100%;height:58px}
+.hidden{display:none!important}
+.message{border-radius:12px;padding:12px;font-size:14px;line-height:1.45;margin-top:12px}
+.success-msg{background:#dcfce7;color:#166534}
+.error-msg{background:#fee2e2;color:#991b1b}
+.info-msg{background:#dbeafe;color:#1e40af}
 @media(max-width:520px){
-
-body{
-padding:8px
+body{padding:8px}
+.card{padding:14px;border-radius:18px}
+.camera-card{padding:8px}
+.camera-box{height:330px;border-radius:18px}
+.form-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.flash-btn{height:62px;font-size:17px}
+.primary{height:58px}
 }
-
-.card{
-padding:14px;
-border-radius:18px
-}
-
-.camera-card{
-padding:8px
-}
-
-.camera-box{
-height:330px;
-border-radius:18px
-}
-
-.form-grid{
-grid-template-columns:1fr
-}
-
-.field.full{
-grid-column:auto
-}
-
-.flash-btn{
-height:62px;
-font-size:17px
-}
-
-.primary{
-height:58px
-}
-
-}
-
-@media(max-width:390px){
-
-.camera-box{
-height:300px
-}
-
-}
-
-@media(min-width:521px){
-
-.camera-box{
-height:400px
-}
-
-}
+@media(max-width:390px){.camera-box{height:300px}}
+@media(min-width:521px){.camera-box{height:400px}}
 </style>
 </head>
-
 <body>
-
 <div class="app">
+  <div class="card">
+    <h1>📦 XUẤT CUỘN QR</h1>
+    <div id="scannerCard" class="camera-card">
+      <div id="cameraBox" class="camera-box">
+        <div id="reader"></div>
+        <div class="scan-frame"></div>
+      </div>
+      <button id="flashBtn" class="flash-btn hidden" type="button">🔦 BẬT FLASH</button>
+      <div id="cameraStatus" class="camera-status">Sẵn sàng quét mã cuộn</div>
+      <button id="startBtn" class="primary" type="button">📷 BẮT ĐẦU QUÉT</button>
+    </div>
+  </div>
 
-<div class="card">
+  <div id="formCard" class="card hidden">
+    <h2>Thông tin cuộn</h2>
+    <div class="section-title">Thông tin từ mã QR</div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="maSoDo">Mã sơ đồ</label>
+        <input id="maSoDo" type="text" readonly>
+      </div>
+      <div class="field">
+        <label for="maCuon">Mã cuộn</label>
+        <input id="maCuon" type="text" readonly>
+      </div>
+      <div class="field">
+        <label for="dinhLuong">Định lượng</label>
+        <input id="dinhLuong" type="text" readonly>
+      </div>
+      <div class="field">
+        <label for="khoGiay">Khổ giấy</label>
+        <input id="khoGiay" type="text" readonly>
+      </div>
+      <div class="field full">
+        <label for="kyHieu">Ký hiệu</label>
+        <input id="kyHieu" type="text" readonly>
+      </div>
+    </div>
 
-<h1>📦 XUẤT CUỘN QR</h1>
+    <div class="section-title">Thông tin sau khi chạy</div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="viTri">Vị trí cuộn (sau chạy) *</label>
+        <input id="viTri" type="text" autocomplete="off" placeholder="Nhập vị trí cuộn">
+      </div>
+      <div class="field">
+        <label for="khoiLuong">Khối lượng cuộn (sau chạy) *</label>
+        <input id="khoiLuong" type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập khối lượng">
+      </div>
+      <div class="field full">
+        <label for="nguoiGap">Người gắp giấy *</label>
+        <input id="nguoiGap" type="text" autocomplete="name" placeholder="Nhập người gắp giấy">
+      </div>
+      <div class="field full">
+        <label for="ghiChu">Ghi chú</label>
+        <textarea id="ghiChu" placeholder="Nhập ghi chú nếu có"></textarea>
+      </div>
+    </div>
 
-<div id="scannerCard" class="camera-card">
-
-<div id="cameraBox" class="camera-box">
-
-<div id="reader"></div>
-
-<div class="scan-frame"></div>
-
-</div>
-
-<button
-id="flashBtn"
-class="flash-btn hidden"
-type="button"
->
-🔦 BẬT FLASH
-</button>
-
-<div
-id="cameraStatus"
-class="camera-status"
->
-Sẵn sàng quét mã cuộn
-</div>
-
-<button
-id="startBtn"
-class="primary"
-type="button"
->
-📷 BẮT ĐẦU QUÉT
-</button>
-
-</div>
-
-</div>
-
-<div
-id="formCard"
-class="card hidden"
->
-
-<h2>Thông tin cuộn</h2>
-
-<div class="section-title">
-Thông tin từ mã QR
-</div>
-
-<div class="form-grid">
-
-<div class="field">
-
-<label>Mã cuộn</label>
-
-<input
-id="maCuon"
-type="text"
-readonly
->
-
-</div>
-
-<div class="field">
-
-<label>Nhà cung cấp</label>
-
-<input
-id="nhaCungCap"
-type="text"
-readonly
->
-
-</div>
-
-<div class="field">
-
-<label>Định lượng</label>
-
-<input
-id="dinhLuong"
-type="text"
-readonly
->
-
-</div>
-
-<div class="field">
-
-<label>Khổ giấy</label>
-
-<input
-id="khoGiay"
-type="text"
-readonly
->
-
-</div>
-
-</div>
-
-<div class="section-title">
-Thông tin sau khi chạy
-</div>
-
-<div class="form-grid">
-
-<div class="field">
-
-<label for="viTri">
-Vị trí cuộn (sau chạy) *
-</label>
-
-<input
-id="viTri"
-type="text"
-autocomplete="off"
-placeholder="Nhập vị trí cuộn"
->
-
-</div>
-
-<div class="field">
-
-<label for="khoiLuong">
-Khối lượng cuộn (sau chạy) *
-</label>
-
-<input
-id="khoiLuong"
-type="text"
-inputmode="decimal"
-autocomplete="off"
-placeholder="Nhập khối lượng"
->
-
-</div>
-
-<div class="field full">
-
-<label for="nguoiGap">
-Người gắp giấy *
-</label>
-
-<input
-id="nguoiGap"
-type="text"
-autocomplete="name"
-placeholder="Nhập người gắp giấy"
->
-
-</div>
-
-<div class="field full">
-
-<label for="ghiChu">
-Ghi chú
-</label>
-
-<textarea
-id="ghiChu"
-placeholder="Nhập ghi chú nếu có"
-></textarea>
-
-</div>
-
-</div>
-
-<div
-id="message"
-class="message hidden"
-></div>
-
-<div class="actions">
-
-<button
-id="submitBtn"
-class="success"
-type="button"
->
- XÁC NHẬN XUẤT
-</button>
-
-<button
-id="newRollBtn"
-class="secondary"
-type="button"
->
-📷 QUÉT CUỘN TIẾP THEO
-</button>
-
-</div>
-
-</div>
-
+    <div id="message" class="message hidden"></div>
+    <div class="actions">
+      <button id="submitBtn" class="success" type="button">✓ XÁC NHẬN XUẤT</button>
+      <button id="newRollBtn" class="secondary" type="button">📷 QUÉT CUỘN TIẾP THEO</button>
+    </div>
+  </div>
 </div>
 
 <script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzQT86o89pHjzGeTRd36U87nxyKE7ztHP-zfzZlkVc1Z9M7NhsjD4UabcCKQlXHEGjKQw/exec";
 
-const API_URL="https://script.google.com/macros/s/AKfycbzQT86o89pHjzGeTRd36U87nxyKE7ztHP-zfzZlkVc1Z9M7NhsjD4UabcCKQlXHEGjKQw/exec";
+let scanner = null;
+let scanning = false;
+let starting = false;
+let torchOn = false;
+let currentRequestId = "";
+let submitted = false;
+let submitting = false;
 
-let scanner=null;
-let scanning=false;
-let torchOn=false;
-let currentRequestId="";
-let submitted=false;
-let starting=false;
+const $ = id => document.getElementById(id);
 
-const startBtn=document.getElementById("startBtn");
-const flashBtn=document.getElementById("flashBtn");
-const cameraStatus=document.getElementById("cameraStatus");
-const formCard=document.getElementById("formCard");
-const message=document.getElementById("message");
-const submitBtn=document.getElementById("submitBtn");
-const newRollBtn=document.getElementById("newRollBtn");
-
-const fields={
-maCuon:document.getElementById("maCuon"),
-nhaCungCap:document.getElementById("nhaCungCap"),
-dinhLuong:document.getElementById("dinhLuong"),
-khoGiay:document.getElementById("khoGiay"),
-viTri:document.getElementById("viTri"),
-khoiLuong:document.getElementById("khoiLuong"),
-nguoiGap:document.getElementById("nguoiGap"),
-ghiChu:document.getElementById("ghiChu")
+const fields = {
+  maSoDo: $("maSoDo"),
+  maCuon: $("maCuon"),
+  dinhLuong: $("dinhLuong"),
+  khoGiay: $("khoGiay"),
+  kyHieu: $("kyHieu"),
+  viTri: $("viTri"),
+  khoiLuong: $("khoiLuong"),
+  nguoiGap: $("nguoiGap"),
+  ghiChu: $("ghiChu")
 };
 
-function makeRequestId(){
+const startBtn = $("startBtn");
+const flashBtn = $("flashBtn");
+const cameraStatus = $("cameraStatus");
+const formCard = $("formCard");
+const message = $("message");
+const submitBtn = $("submitBtn");
+const newRollBtn = $("newRollBtn");
 
-return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
-
+function makeRequestId() {
+  return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
 }
 
-function setMessage(text,type){
-
-message.textContent=text;
-
-message.className=
-"message "+
-(
-type==="success"
-?
-"success-msg"
-:
-type==="error"
-?
-"error-msg"
-:
-"info-msg"
-);
-
+function setMessage(text, type) {
+  message.textContent = text;
+  message.className = "message " + (type === "success" ? "success-msg" : type === "error" ? "error-msg" : "info-msg");
 }
 
-function hideMessage(){
-
-message.className="message hidden";
-
-message.textContent="";
-
+function hideMessage() {
+  message.textContent = "";
+  message.className = "message hidden";
 }
 
-function parseQr(text){
-
-const parts=
-String(text||"")
-.split("|")
-.map(v=>v.trim());
-
-if(parts.length!==4){
-
-throw new Error(
-"Mã QR không đúng định dạng. Cần 4 thông tin: Mã cuộn | Nhà cung cấp | Định lượng | Khổ giấy."
-);
-
+function resetForm() {
+  Object.values(fields).forEach(field => field.value = "");
+  currentRequestId = makeRequestId();
+  submitted = false;
+  submitting = false;
+  submitBtn.disabled = false;
+  newRollBtn.disabled = false;
+  hideMessage();
 }
 
-if(parts.some(v=>!v)){
+function parseQr(text) {
+  const parts = String(text || "").split("|").map(value => value.trim());
 
-throw new Error(
-"Mã QR đang thiếu thông tin."
-);
+  if (parts.length !== 5) {
+    throw new Error("Mã QR phải có đúng 5 trường: Mã sơ đồ | Mã cuộn | Định lượng | Khổ giấy | Ký hiệu.");
+  }
 
+  if (parts.some(value => !value)) {
+    throw new Error("Mã QR đang thiếu thông tin.");
+  }
+
+  return {
+    maSoDo: parts[0],
+    maCuon: parts[1],
+    dinhLuong: parts[2],
+    khoGiay: parts[3],
+    kyHieu: parts[4]
+  };
 }
 
-return{
+function forceCameraLayout() {
+  const reader = $("reader");
+  if (!reader) return;
 
-maCuon:parts[0],
-nhaCungCap:parts[1],
-dinhLuong:parts[2],
-khoGiay:parts[3]
+  reader.style.position = "absolute";
+  reader.style.inset = "0";
+  reader.style.width = "100%";
+  reader.style.height = "100%";
+  reader.style.maxWidth = "100%";
+  reader.style.maxHeight = "100%";
+  reader.style.overflow = "hidden";
+  reader.style.margin = "0";
+  reader.style.padding = "0";
 
-};
+  const video = reader.querySelector("video");
 
+  if (video) {
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.style.position = "absolute";
+    video.style.inset = "0";
+    video.style.width = "100%";
+    video.style.height = "100%";
+    video.style.minWidth = "100%";
+    video.style.minHeight = "100%";
+    video.style.maxWidth = "100%";
+    video.style.maxHeight = "100%";
+    video.style.objectFit = "cover";
+    video.style.objectPosition = "center";
+    video.style.transform = "none";
+  }
 }
 
-function resetForm(){
+async function stopScanner() {
+  if (scanner) {
+    try {
+      if (scanning) await scanner.stop();
+    } catch (error) {}
 
-Object.values(fields).forEach(
-el=>{
-el.value="";
-}
-);
+    try {
+      await scanner.clear();
+    } catch (error) {}
+  }
 
-currentRequestId=makeRequestId();
-
-submitted=false;
-
-submitBtn.disabled=false;
-
-newRollBtn.disabled=false;
-
-hideMessage();
-
-}
-
-function forceCameraLayout(){
-
-const box=
-document.getElementById("cameraBox");
-
-const reader=
-document.getElementById("reader");
-
-if(!box||!reader)
-return;
-
-reader.style.position="absolute";
-reader.style.left="0";
-reader.style.top="0";
-reader.style.right="0";
-reader.style.bottom="0";
-reader.style.width="100%";
-reader.style.height="100%";
-reader.style.maxWidth="100%";
-reader.style.maxHeight="100%";
-reader.style.overflow="hidden";
-reader.style.margin="0";
-reader.style.padding="0";
-reader.style.transform="none";
-
-const all=
-reader.querySelectorAll("*");
-
-all.forEach(el=>{
-
-if(
-el.id==="reader__dashboard"||
-el.id==="reader__status_span"
-){
-return;
+  scanner = null;
+  scanning = false;
+  torchOn = false;
+  flashBtn.classList.add("hidden");
+  flashBtn.disabled = false;
+  flashBtn.textContent = "🔦 BẬT FLASH";
+  startBtn.disabled = false;
+  startBtn.textContent = "📷 BẮT ĐẦU QUÉT";
 }
 
-if(
-el.tagName==="VIDEO"||
-el.id==="reader__scan_region"
-){
+async function startScanner() {
+  if (starting || scanning || submitting) return;
 
-el.style.position="absolute";
-el.style.left="0";
-el.style.top="0";
-el.style.right="auto";
-el.style.bottom="auto";
-el.style.width="100%";
-el.style.height="100%";
-el.style.minWidth="100%";
-el.style.minHeight="100%";
-el.style.maxWidth="100%";
-el.style.maxHeight="100%";
-el.style.margin="0";
-el.style.padding="0";
-el.style.transform="none";
-el.style.overflow="hidden";
+  if (typeof Html5Qrcode === "undefined") {
+    setMessage("Trình quét QR chưa tải xong. Hãy tải lại trang rồi thử lại.", "error");
+    return;
+  }
 
+  starting = true;
+  resetForm();
+  formCard.classList.add("hidden");
+  startBtn.disabled = true;
+  startBtn.textContent = "ĐANG MỞ CAMERA...";
+  cameraStatus.textContent = "Đang kiểm tra camera trên thiết bị...";
+  hideMessage();
+
+  try {
+    if (scanner) await stopScanner();
+
+    $("reader").innerHTML = "";
+
+    const cameras = await Html5Qrcode.getCameras();
+
+    if (!cameras || cameras.length === 0) {
+      throw new Error("Không tìm thấy camera trên thiết bị.");
+    }
+
+    const backCamera = cameras.find(camera => {
+      const label = String(camera.label || "").toLowerCase();
+      return label.includes("back") || label.includes("rear") || label.includes("environment") || label.includes("sau");
+    });
+
+    const cameraId = backCamera ? backCamera.id : cameras[cameras.length - 1].id;
+
+    scanner = new Html5Qrcode("reader", { verbose: false });
+
+    await scanner.start(
+      cameraId,
+      {
+        fps: 10,
+        qrbox: (width, height) => {
+          const size = Math.floor(Math.min(width, height) * 0.62);
+          return { width: size, height: size };
+        },
+        aspectRatio: 4 / 3,
+        disableFlip: true
+      },
+      onScanSuccess,
+      onScanFailure
+    );
+
+    scanning = true;
+    starting = false;
+    forceCameraLayout();
+    setTimeout(forceCameraLayout, 150);
+    setTimeout(forceCameraLayout, 500);
+    setTimeout(forceCameraLayout, 1000);
+
+    startBtn.disabled = false;
+    startBtn.textContent = "📷 ĐANG QUÉT";
+    cameraStatus.textContent = "Đưa mã QR vào khung xanh";
+    flashBtn.classList.remove("hidden");
+    await detectTorch();
+
+  } catch (error) {
+    try {
+      if (scanner) {
+        try { await scanner.stop(); } catch (e) {}
+        try { await scanner.clear(); } catch (e) {}
+      }
+    } catch (e) {}
+
+    scanner = null;
+    scanning = false;
+    starting = false;
+    flashBtn.classList.add("hidden");
+    startBtn.disabled = false;
+    startBtn.textContent = "📷 BẮT ĐẦU QUÉT";
+    cameraStatus.textContent = "Không thể mở camera";
+
+    const detail = String(error && error.message ? error.message : error).toLowerCase();
+
+    if (detail.includes("permission") || detail.includes("notallowed")) {
+      setMessage("Trình duyệt chưa được cấp quyền sử dụng camera. Hãy cho phép quyền Camera rồi thử lại.", "error");
+    } else if (detail.includes("notfound") || detail.includes("no camera")) {
+      setMessage("Không tìm thấy camera trên thiết bị.", "error");
+    } else {
+      setMessage("Không mở được camera. Hãy kiểm tra quyền camera và thử mở trang bằng Safari hoặc Chrome.", "error");
+    }
+  }
 }
 
+async function detectTorch() {
+  flashBtn.disabled = false;
+  flashBtn.textContent = "🔦 BẬT FLASH";
+
+  try {
+    const video = $("reader").querySelector("video");
+    const track = video && video.srcObject ? video.srcObject.getVideoTracks()[0] : null;
+    const capabilities = track && track.getCapabilities ? track.getCapabilities() : {};
+
+    flashBtn.dataset.supported = capabilities.torch ? "true" : "false";
+  } catch (error) {
+    flashBtn.dataset.supported = "false";
+  }
+}
+
+async function toggleTorch() {
+  if (!scanning) return;
+
+  try {
+    const video = $("reader").querySelector("video");
+    const track = video && video.srcObject ? video.srcObject.getVideoTracks()[0] : null;
+
+    if (!track || !track.getCapabilities || !track.getCapabilities().torch) {
+      setMessage("Thiết bị hoặc trình duyệt hiện không hỗ trợ điều khiển flash.", "error");
+      return;
+    }
+
+    const nextState = !torchOn;
+    await track.applyConstraints({ advanced: [{ torch: nextState }] });
+    torchOn = nextState;
+    flashBtn.textContent = torchOn ? "🔦 TẮT FLASH" : "🔦 BẬT FLASH";
+
+  } catch (error) {
+    torchOn = false;
+    flashBtn.textContent = "🔦 BẬT FLASH";
+    setMessage("Không thể bật đèn flash trên thiết bị này.", "error");
+  }
+}
+
+async function onScanSuccess(decodedText) {
+  if (!scanning || starting || submitting) return;
+
+  let data;
+
+  try {
+    data = parseQr(decodedText);
+  } catch (error) {
+    cameraStatus.textContent = error.message;
+    return;
+  }
+
+  await stopScanner();
+
+  fields.maSoDo.value = data.maSoDo;
+  fields.maCuon.value = data.maCuon;
+  fields.dinhLuong.value = data.dinhLuong;
+  fields.khoGiay.value = data.khoGiay;
+  fields.kyHieu.value = data.kyHieu;
+
+  currentRequestId = makeRequestId();
+  submitted = false;
+  formCard.classList.remove("hidden");
+  cameraStatus.textContent = "Đã quét thành công";
+
+  setMessage("Đã đọc mã QR. Nhập thông tin sau khi chạy rồi xác nhận xuất.", "success");
+
+  setTimeout(() => fields.viTri.focus(), 150);
+}
+
+function onScanFailure() {}
+
+function jsonp(url) {
+  return new Promise((resolve, reject) => {
+    const callbackName = "qrSubmit_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+    const script = document.createElement("script");
+    let finished = false;
+
+    const timer = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error("Hết thời gian chờ máy chủ."));
+    }, 20000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[callbackName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[callbackName] = data => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error("Không kết nối được máy chủ."));
+    };
+
+    script.src = url + "&callback=" + encodeURIComponent(callbackName) + "&_=" + Date.now();
+    document.body.appendChild(script);
+  });
+}
+
+async function submitData() {
+  if (submitted || submitting) return;
+
+  const data = {
+    maSoDo: fields.maSoDo.value.trim(),
+    maCuon: fields.maCuon.value.trim(),
+    dinhLuong: fields.dinhLuong.value.trim(),
+    khoGiay: fields.khoGiay.value.trim(),
+    kyHieu: fields.kyHieu.value.trim(),
+    viTri: fields.viTri.value.trim(),
+    khoiLuong: fields.khoiLuong.value.trim(),
+    nguoiGap: fields.nguoiGap.value.trim(),
+    ghiChu: fields.ghiChu.value.trim()
+  };
+
+  if (!data.maSoDo || !data.maCuon || !data.dinhLuong || !data.khoGiay || !data.kyHieu) {
+    setMessage("Thiếu thông tin từ mã QR.", "error");
+    return;
+  }
+
+  if (!data.viTri) {
+    setMessage("Vui lòng nhập vị trí cuộn.", "error");
+    fields.viTri.focus();
+    return;
+  }
+
+  if (!data.khoiLuong) {
+    setMessage("Vui lòng nhập khối lượng cuộn.", "error");
+    fields.khoiLuong.focus();
+    return;
+  }
+
+  if (!data.nguoiGap) {
+    setMessage("Vui lòng nhập người gắp giấy.", "error");
+    fields.nguoiGap.focus();
+    return;
+  }
+
+  submitting = true;
+  submitBtn.disabled = true;
+  newRollBtn.disabled = true;
+  setMessage("Đang lưu dữ liệu...", "info");
+
+  const params = new URLSearchParams({
+    action: "submit",
+    requestId: currentRequestId,
+    ...data
+  });
+
+  try {
+    const result = await jsonp(API_URL + "?" + params.toString());
+
+    if (!result || !result.success) {
+      throw new Error(result && result.message ? result.message : "Máy chủ không xác nhận lưu dữ liệu.");
+    }
+
+    submitted = true;
+    setMessage(
+      result.duplicate ? "Giao dịch này đã được ghi nhận trước đó." : "Đã xác nhận xuất cuộn thành công.",
+      "success"
+    );
+    submitBtn.disabled = true;
+    newRollBtn.disabled = false;
+
+  } catch (error) {
+    submitBtn.disabled = false;
+    newRollBtn.disabled = false;
+    setMessage(error.message || "Có lỗi khi lưu dữ liệu.", "error");
+
+  } finally {
+    submitting = false;
+  }
+}
+
+async function newRoll() {
+  if (submitting) return;
+
+  await stopScanner();
+  resetForm();
+  formCard.classList.add("hidden");
+  cameraStatus.textContent = "Sẵn sàng quét mã cuộn";
+  await startScanner();
+}
+
+startBtn.addEventListener("click", startScanner);
+flashBtn.addEventListener("click", toggleTorch);
+submitBtn.addEventListener("click", submitData);
+newRollBtn.addEventListener("click", newRoll);
+
+window.addEventListener("beforeunload", () => {
+  if (scanner && scanning) {
+    try { scanner.stop(); } catch (error) {}
+  }
 });
-
-const video=
-reader.querySelector("video");
-
-if(video){
-
-video.style.objectFit="cover";
-video.style.objectPosition="center center";
-video.setAttribute("playsinline","");
-video.setAttribute("webkit-playsinline","");
-}
-
-}
-
-async function stopScanner(){
-
-if(scanner){
-
-try{
-
-if(scanning){
-
-await scanner.stop();
-
-}
-
-}catch(e){}
-
-try{
-
-await scanner.clear();
-
-}catch(e){}
-
-}
-
-scanner=null;
-
-scanning=false;
-
-torchOn=false;
-
-flashBtn.classList.add("hidden");
-
-flashBtn.textContent=
-"🔦 BẬT FLASH";
-
-flashBtn.disabled=false;
-
-startBtn.disabled=false;
-
-startBtn.textContent=
-"📷 BẮT ĐẦU QUÉT";
-
-}
-
-async function startScanner(){
-
-if(starting||scanning)
-return;
-
-if(typeof Html5Qrcode==="undefined"){
-
-setMessage(
-"Trình quét QR chưa tải xong. Hãy tải lại trang rồi thử lại.",
-"error"
-);
-
-return;
-
-}
-
-starting=true;
-
-resetForm();
-
-formCard.classList.add("hidden");
-
-startBtn.disabled=true;
-
-startBtn.textContent=
-"ĐANG MỞ CAMERA...";
-
-cameraStatus.textContent=
-"Đang kiểm tra camera trên thiết bị...";
-
-hideMessage();
-
-try{
-
-if(scanner){
-
-try{
-await scanner.stop();
-}catch(e){}
-
-try{
-await scanner.clear();
-}catch(e){}
-
-scanner=null;
-
-}
-
-document.getElementById("reader").innerHTML="";
-
-const cameras=
-await Html5Qrcode.getCameras();
-
-if(!cameras||cameras.length===0){
-
-throw new Error(
-"Không tìm thấy camera trên thiết bị."
-);
-
-}
-
-let cameraId=
-cameras[0].id;
-
-const backCamera=
-cameras.find(
-camera=>{
-
-const label=
-String(
-camera.label||""
-).toLowerCase();
-
-return(
-label.includes("back")||
-label.includes("rear")||
-label.includes("environment")||
-label.includes("sau")
-);
-
-}
-);
-
-if(backCamera){
-
-cameraId=
-backCamera.id;
-
-}
-
-scanner=
-new Html5Qrcode(
-"reader",
-{
-verbose:false
-}
-);
-
-await scanner.start(
-
-cameraId,
-
-{
-
-fps:10,
-
-qrbox:function(
-viewfinderWidth,
-viewfinderHeight
-){
-
-const size=
-Math.floor(
-Math.min(
-viewfinderWidth,
-viewfinderHeight
-)*0.62
-);
-
-return{
-width:size,
-height:size
-};
-
-},
-
-aspectRatio:4/3,
-
-disableFlip:true
-
-},
-
-onScanSuccess,
-
-onScanFailure
-
-);
-
-scanning=true;
-
-starting=false;
-
-forceCameraLayout();
-
-setTimeout(
-forceCameraLayout,
-100
-);
-
-setTimeout(
-forceCameraLayout,
-500
-);
-
-setTimeout(
-forceCameraLayout,
-1000
-);
-
-startBtn.disabled=false;
-
-startBtn.textContent=
-"📷 ĐANG QUÉT";
-
-cameraStatus.textContent=
-"Đưa mã QR vào khung xanh";
-
-flashBtn.classList.remove("hidden");
-
-await detectTorch();
-
-}catch(error){
-
-try{
-
-if(scanner){
-
-try{
-await scanner.stop();
-}catch(e){}
-
-try{
-await scanner.clear();
-}catch(e){}
-
-}
-
-}catch(e){}
-
-scanner=null;
-
-scanning=false;
-
-starting=false;
-
-torchOn=false;
-
-flashBtn.classList.add("hidden");
-
-startBtn.disabled=false;
-
-startBtn.textContent=
-"📷 BẮT ĐẦU QUÉT";
-
-cameraStatus.textContent=
-"Không thể mở camera";
-
-const errorText=
-String(
-error&&error.message
-?
-error.message
-:
-error
-);
-
-const lower=
-errorText.toLowerCase();
-
-if(
-lower.includes("permission")||
-lower.includes("notallowed")
-){
-
-setMessage(
-"iPhone chưa cho phép trang web sử dụng camera. Hãy cấp quyền Camera cho trình duyệt rồi thử lại.",
-"error"
-);
-
-}else if(
-lower.includes("notfound")||
-lower.includes("no camera")
-){
-
-setMessage(
-"Không tìm thấy camera trên thiết bị.",
-"error"
-);
-
-}else{
-
-setMessage(
-"Không mở được camera. Hãy kiểm tra quyền Camera của trình duyệt rồi thử lại.",
-"error"
-);
-
-}
-
-}
-
-}
-
-async function detectTorch(){
-
-try{
-
-const video=
-document.querySelector(
-"#reader video"
-);
-
-if(!video||!video.srcObject){
-
-flashBtn.disabled=true;
-
-flashBtn.textContent=
-"🔦 FLASH KHÔNG HỖ TRỢ";
-
-return;
-
-}
-
-const track=
-video.srcObject.getVideoTracks()[0];
-
-if(!track){
-
-flashBtn.disabled=true;
-
-flashBtn.textContent=
-"🔦 FLASH KHÔNG HỖ TRỢ";
-
-return;
-
-}
-
-const capabilities=
-track.getCapabilities
-?
-track.getCapabilities()
-:
-{};
-
-if(!capabilities.torch){
-
-flashBtn.disabled=true;
-
-flashBtn.textContent=
-"🔦 FLASH KHÔNG HỖ TRỢ";
-
-return;
-
-}
-
-flashBtn.disabled=false;
-
-flashBtn.textContent=
-"🔦 BẬT FLASH";
-
-}catch(e){
-
-flashBtn.disabled=true;
-
-flashBtn.textContent=
-"🔦 FLASH KHÔNG HỖ TRỢ";
-
-}
-
-}
-
-async function toggleTorch(){
-
-if(!scanning||flashBtn.disabled)
-return;
-
-try{
-
-const video=
-document.querySelector(
-"#reader video"
-);
-
-if(!video||!video.srcObject)
-return;
-
-const track=
-video.srcObject.getVideoTracks()[0];
-
-if(!track)
-return;
-
-const capabilities=
-track.getCapabilities
-?
-track.getCapabilities()
-:
-{};
-
-if(!capabilities.torch){
-
-flashBtn.disabled=true;
-
-flashBtn.textContent=
-"🔦 FLASH KHÔNG HỖ TRỢ";
-
-return;
-
-}
-
-torchOn=!torchOn;
-
-await track.applyConstraints({
-
-advanced:[
-{
-torch:torchOn
-}
-]
-
-});
-
-flashBtn.textContent=
-torchOn
-?
-"🔦 TẮT FLASH"
-:
-"🔦 BẬT FLASH";
-
-}catch(e){
-
-torchOn=false;
-
-flashBtn.textContent=
-"🔦 BẬT FLASH";
-
-setMessage(
-"Thiết bị hoặc trình duyệt không cho phép điều khiển đèn flash.",
-"error"
-);
-
-}
-
-}
-
-async function onScanSuccess(decodedText){
-
-if(!scanning)
-return;
-
-let data;
-
-try{
-
-data=parseQr(decodedText);
-
-}catch(error){
-
-cameraStatus.textContent=
-error.message;
-
-return;
-
-}
-
-await stopScanner();
-
-fields.maCuon.value=
-data.maCuon;
-
-fields.nhaCungCap.value=
-data.nhaCungCap;
-
-fields.dinhLuong.value=
-data.dinhLuong;
-
-fields.khoGiay.value=
-data.khoGiay;
-
-currentRequestId=
-makeRequestId();
-
-submitted=false;
-
-formCard.classList.remove("hidden");
-
-cameraStatus.textContent=
-"Đã quét thành công";
-
-setMessage(
-"Đã đọc mã QR. Nhập thông tin sau khi chạy rồi xác nhận xuất.",
-"success"
-);
-
-setTimeout(
-()=>{
-fields.viTri.focus();
-},
-150
-);
-
-}
-
-function onScanFailure(){
-
-}
-
-function jsonp(url){
-
-return new Promise(
-(resolve,reject)=>{
-
-const callbackName=
-"qrSubmit_"+
-Date.now()+
-"_"+Math.random()
-.toString(36)
-.slice(2);
-
-const script=
-document.createElement("script");
-
-let finished=false;
-
-const timer=
-setTimeout(
-()=>{
-
-if(finished)
-return;
-
-finished=true;
-
-cleanup();
-
-reject(
-new Error(
-"Hết thời gian chờ máy chủ."
-)
-);
-
-},
-20000
-);
-
-function cleanup(){
-
-clearTimeout(timer);
-
-delete window[callbackName];
-
-if(script.parentNode)
-script.parentNode.removeChild(script);
-
-}
-
-window[callbackName]=
-data=>{
-
-if(finished)
-return;
-
-finished=true;
-
-cleanup();
-
-resolve(data);
-
-};
-
-script.onerror=
-()=>{
-
-if(finished)
-return;
-
-finished=true;
-
-cleanup();
-
-reject(
-new Error(
-"Không kết nối được máy chủ."
-)
-);
-
-};
-
-script.src=
-url+
-"&callback="+
-encodeURIComponent(
-callbackName
-)+
-"&_="+
-Date.now();
-
-document.body.appendChild(
-script
-);
-
-}
-);
-
-}
-
-async function submitData(){
-
-if(submitted)
-return;
-
-const maCuon=
-fields.maCuon.value.trim();
-
-const nhaCungCap=
-fields.nhaCungCap.value.trim();
-
-const dinhLuong=
-fields.dinhLuong.value.trim();
-
-const khoGiay=
-fields.khoGiay.value.trim();
-
-const viTri=
-fields.viTri.value.trim();
-
-const khoiLuong=
-fields.khoiLuong.value.trim();
-
-const nguoiGap=
-fields.nguoiGap.value.trim();
-
-const ghiChu=
-fields.ghiChu.value.trim();
-
-if(
-!maCuon||
-!nhaCungCap||
-!dinhLuong||
-!khoGiay
-){
-
-setMessage(
-"Thiếu thông tin từ mã QR.",
-"error"
-);
-
-return;
-
-}
-
-if(!viTri){
-
-setMessage(
-"Vui lòng nhập vị trí cuộn.",
-"error"
-);
-
-fields.viTri.focus();
-
-return;
-
-}
-
-if(!khoiLuong){
-
-setMessage(
-"Vui lòng nhập khối lượng cuộn.",
-"error"
-);
-
-fields.khoiLuong.focus();
-
-return;
-
-}
-
-if(!nguoiGap){
-
-setMessage(
-"Vui lòng nhập người gắp giấy.",
-"error"
-);
-
-fields.nguoiGap.focus();
-
-return;
-
-}
-
-submitBtn.disabled=true;
-
-newRollBtn.disabled=true;
-
-setMessage(
-"Đang lưu dữ liệu...",
-"info"
-);
-
-const params=
-new URLSearchParams({
-
-action:"submit",
-
-requestId:
-currentRequestId,
-
-maCuon,
-
-nhaCungCap,
-
-dinhLuong,
-
-khoGiay,
-
-viTri,
-
-khoiLuong,
-
-nguoiGap,
-
-ghiChu
-
-});
-
-try{
-
-const result=
-await jsonp(
-API_URL+
-"?"+
-params.toString()
-);
-
-if(result&&result.success){
-
-submitted=true;
-
-setMessage(
-
-result.duplicate
-?
-"Giao dịch này đã được ghi nhận trước đó."
-:
-"Đã xác nhận xuất cuộn thành công.",
-
-"success"
-
-);
-
-submitBtn.disabled=true;
-
-newRollBtn.disabled=false;
-
-}else{
-
-throw new Error(
-
-result&&result.message
-?
-result.message
-:
-"Máy chủ không xác nhận lưu dữ liệu."
-
-);
-
-}
-
-}catch(error){
-
-submitted=false;
-
-submitBtn.disabled=false;
-
-newRollBtn.disabled=false;
-
-setMessage(
-error.message||
-"Có lỗi khi lưu dữ liệu.",
-"error"
-);
-
-}
-
-}
-
-async function newRoll(){
-
-await stopScanner();
-
-resetForm();
-
-formCard.classList.add("hidden");
-
-cameraStatus.textContent=
-"Sẵn sàng quét mã cuộn";
-
-await startScanner();
-
-}
-
-startBtn.addEventListener(
-"click",
-startScanner
-);
-
-flashBtn.addEventListener(
-"click",
-toggleTorch
-);
-
-submitBtn.addEventListener(
-"click",
-submitData
-);
-
-newRollBtn.addEventListener(
-"click",
-newRoll
-);
-
-window.addEventListener(
-"beforeunload",
-()=>{
-
-if(scanner&&scanning){
-
-try{
-
-scanner.stop();
-
-}catch(e){}
-
-}
-
-}
-);
-
 </script>
-
 </body>
 </html>
